@@ -9,6 +9,12 @@ const MAX_FILE_SIZE = config.upload.maxFileSizeInBytes;
 
 chai.use(require('sinon-chai'));
 
+function fakeFile(content, truncated = false) {
+  const file = Readable.from(content === undefined ? [] : [Buffer.from(content)]);
+  file.truncated = truncated;
+  return file;
+}
+
 function multipartBody(boundary, content) {
   return Buffer.from(
     '--' + boundary + '\r\n' +
@@ -127,15 +133,7 @@ describe('multipart form parser', () => {
 
   it('sets files on req.files', done => {
     const parser = bodyparser({ maxFileSizeInBytes: MAX_FILE_SIZE });
-    const file = {
-      pipe: function (s) {
-        s.end('abcdef123456');
-        process.nextTick(() => {
-          parserInstance.on.withArgs('finish').should.have.been.called;
-        });
-      },
-      truncated: false
-    };
+    const file = fakeFile('abcdef123456', false);
     parserInstance.on.withArgs('file').
       yieldsAsync('key', file, { filename: 'testing.png', encoding: 'binary', mimeType: 'image/png' });
     parserInstance.on.withArgs('finish').yieldsAsync();
@@ -192,8 +190,8 @@ describe('multipart form parser', () => {
 
     const parser = bodyparser({ multi: true, maxFileSizeInBytes: MAX_FILE_SIZE });
 
-    const file1 = { pipe: s => s.end('abcdef123456'), truncated: false };
-    const file2 = { pipe: s => s.end('uvwxyz789012'), truncated: false };
+    const file1 = fakeFile('abcdef123456');
+    const file2 = fakeFile('uvwxyz789012');
 
     req.pipe = sinon.stub().callsFake(() => {
       parserInstance.emit('file', 'key', file1,
@@ -224,13 +222,7 @@ describe('multipart form parser', () => {
 
   it('can handle empty files', done => {
     const parser = bodyparser({ maxFileSizeInBytes: MAX_FILE_SIZE });
-    const file = {
-      pipe: function (s) {
-        s.end();
-        process.nextTick(() => { parserInstance.on.withArgs('finish').should.have.been.called; });
-      },
-      truncated: false
-    };
+    const file = fakeFile(undefined);
     parserInstance.on.withArgs('file').
       yieldsAsync('key', file, { filename: '', encoding: 'binary', mimeType: 'image/png' });
     parserInstance.on.withArgs('finish').yieldsAsync();
@@ -242,13 +234,7 @@ describe('multipart form parser', () => {
 
   it('can handle files without a filename', done => {
     const parser = bodyparser({ maxFileSizeInBytes: MAX_FILE_SIZE });
-    const file = {
-      pipe: function (s) {
-        s.end('abcdef123456');
-        process.nextTick(() => { parserInstance.on.withArgs('finish').should.have.been.called; });
-      },
-      truncated: true
-    };
+    const file = fakeFile('abcdef123456', true);
     parserInstance.on.withArgs('file').
       yieldsAsync('key', file, { filename: undefined, encoding: '7bit', mimeType: 'application/octet-stream' });
     parserInstance.on.withArgs('finish').yieldsAsync();
@@ -269,19 +255,20 @@ describe('multipart form parser', () => {
   it('passes file streaming errors to next', done => {
     const parser = bodyparser({ maxFileSizeInBytes: MAX_FILE_SIZE });
 
-    const file = new EventEmitter();
+    const file = new Readable({
+      read() {
+        this.destroy(new Error('interrupted stream'));
+      }
+    });
     file.truncated = false;
-    file.pipe = s => {
-      s.emit('pipe', file); // allow bl to attach error listener
-      process.nextTick(() => file.emit('error', new Error('interrupted stream')));
-      return s;
-    };
 
     parserInstance.on.withArgs('file').yieldsAsync(
       'key',
       file,
       { filename: 'testing.png', encoding: 'binary', mimeType: 'image/png' }
     );
+
+    parserInstance.on.withArgs('finish').yieldsAsync();
 
     parser(req, res, err => {
       expect(err).to.be.instanceOf(Error);
