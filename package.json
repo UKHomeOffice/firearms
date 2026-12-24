@@ -68,6 +68,10 @@
   },
   "resolutions": {
     "tar": "^8.1.12",
+    "@cucumber/cucumber/glob": "^14.0.6",
+    "mocha/glob": "^14.0.6",
+    "nyc/glob": "^14.0.6",
+    "nyc/test-exclude/glob": "^14.0.6",
     "@cucumber/cucumber/glob/minimatch": "11.0.22",
     "mocha/glob/minimatch": "11.0.22",
     "mocha/minimatch": "11.0.22",
