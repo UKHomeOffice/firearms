@@ -4,6 +4,8 @@ const prepare = require('../../../../apps/museums/models/submission');
 
 describe('Museums Submission Model', () => {
   describe('Authority Type', () => {
+    const token = { bearer: 'testToken' };
+
     const defaults = {
       'location-addresses': [],
       'all-storage-addresses': [],
@@ -20,7 +22,7 @@ describe('Museums Submission Model', () => {
         activity: 'renew'
       });
 
-      const output = prepare(data);
+      const output = prepare(data, token);
       expect(output.ApplicationType).to.equal('Renewal');
     });
 
@@ -29,7 +31,7 @@ describe('Museums Submission Model', () => {
         activity: 'new'
       });
 
-      const output = prepare(data);
+      const output = prepare(data, token);
       expect(output.ApplicationType).to.equal('Application');
     });
 
@@ -38,7 +40,7 @@ describe('Museums Submission Model', () => {
         activity: 'vary'
       });
 
-      const output = prepare(data);
+      const output = prepare(data, token);
       expect(output.ApplicationType).to.equal('Vary');
     });
 
@@ -47,7 +49,7 @@ describe('Museums Submission Model', () => {
         activity: null
       });
 
-      const output = prepare(data);
+      const output = prepare(data, token);
       expect(output.ApplicationType).to.equal('Renewal');
     });
 
@@ -56,7 +58,7 @@ describe('Museums Submission Model', () => {
         activity: ''
       });
 
-      const output = prepare(data);
+      const output = prepare(data, token);
       expect(output.ApplicationType).to.equal('Renewal');
     });
 
@@ -65,8 +67,8 @@ describe('Museums Submission Model', () => {
         activity: null
       });
 
-      const output = prepare(data);
-      expect(output['Document2.URL']).to.equal('testURL');
+      const output = prepare(data, token);
+      expect(output['Document2.URL']).to.equal('testURL&token=' + token.bearer);
       expect(output['Document2.Name']).to.equal('test description');
       expect(output['Document2.MimeType']).to.equal('.pdf');
       expect(output['Document2.URLLoadContent']).to.equal(true);
