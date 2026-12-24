@@ -67,7 +67,13 @@
     "typescript": "^5.9.0"
   },
   "resolutions": {
-    "tar": "^8.1.12"
+    "tar": "^8.1.12",
+    "@cucumber/cucumber/glob/minimatch": "11.0.22",
+    "mocha/glob/minimatch": "11.0.22",
+    "mocha/minimatch": "11.0.22",
+    "nyc/glob/minimatch": "11.0.22",
+    "nyc/test-exclude/glob/minimatch": "11.0.22",
+    "nyc/test-exclude/minimatch": "11.0.22"
   },
   "mocha": {
     "reporter": "spec",
