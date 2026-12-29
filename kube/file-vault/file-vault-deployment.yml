@@ -41,8 +41,7 @@ spec:
     spec:
       containers:
         - name: file-vault
-          # v3.0.1 28th August 2025
-          image: quay.io/ukhomeofficedigital/file-vault:3.0.1@sha256:44f35820701981eeb3371d332e6fd53f697e1bcd60f75731a57e8da6edb7bed5
+          image: quay.io/ukhomeofficedigital/file-vault:3.3.0@sha256:c33b1ba7b1eabceb4dcc86bfa033af84811cbbc1627a076ec19845cc8a4aafd6
           imagePullPolicy: Always
           resources:
             requests:
@@ -77,6 +76,8 @@ spec:
               value: "3000"
             - name: CLAMAV_REST_URL
               value: https://clamav.virus-scan.svc.cluster.local/scan
+            - name: FILE_EXTENSION_WHITELIST
+              value: "pdf,doc,docx,txt,jpg,jpeg,png,xls,xlsx,odt,ods"
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
