@@ -3462,10 +3462,10 @@ hosted-git-info@^9.0.0:
   dependencies:
     lru-cache "^11.1.0"
 
-hot-shots@^11.2.0:
-  version "11.4.0"
-  resolved "https://registry.yarnpkg.com/hot-shots/-/hot-shots-11.4.0.tgz#540d6a143247092d808af73bd09450d49df1bcec"
-  integrity sha512-IoyXi0eBFLbaARl6IjQxNzxqNxH3h1XX026PP5uru/RwVVLOt9Qr9f87GW+4L/sj7sNyMGzmIsh++0z5ibkP5w==
+hot-shots@^19.0.0:
+  version "19.0.0"
+  resolved "https://registry.yarnpkg.com/hot-shots/-/hot-shots-19.0.0.tgz#90c5be5f5bacbcb816456c612114d95b12121969"
+  integrity sha512-LIMIIJ+W7HpvA4ZEL3XRhDJsXoXa9kWAawpikiCWiCA3BVDRh3ro+JMZDlDlPB0SvTk8NHjCyg2yKMqDTX9MEQ==
   optionalDependencies:
     unix-dgram "2.x"
 
